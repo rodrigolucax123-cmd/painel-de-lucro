@@ -585,6 +585,19 @@ html:root[data-mode=light] .attc{background:var(--pn)}
 .spk.big{height:150px}.spk rect.n{fill:var(--neg)}.spk .zl{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.spk rect:hover{opacity:.75}
 .anper{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 2px}.anpd{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.anpd input{min-height:34px;font-size:14px;padding:0 8px;border-radius:8px}
 .anchh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px}.anchh h3.ans{margin:0}
+.adup{margin:0 20px 6px;padding:12px 14px;border:1px solid var(--wrnf);border-radius:12px;background:var(--wrnb);font-size:14px}
+.adup p{margin:0 0 8px}
+.adup p:last-child{margin-bottom:0}
+.adup .mut{font-size:13px}
+.ahow{display:grid;gap:8px;margin-bottom:8px}
+.ahow label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);cursor:pointer}
+.ahow label:has(input:checked){border-color:var(--acc)}
+.ahow input{margin-top:3px;accent-color:var(--acc)}
+.ahow small{display:block;color:var(--mut);font-weight:400}
+@media (min-width:601px){tr.autoad td{background:color-mix(in srgb,var(--acc) 6%,transparent)}}
+@media (max-width:600px){tr.autoad{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:12px}}
+#tAds td.ed2 .btn{white-space:nowrap}
+@media (min-width:601px){#tAds td.w2{max-width:250px}#tAds td.w2 .psku{white-space:normal}#tAds td.w3{max-width:220px}}
 .tag.okp{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}
 html[data-mode=light] .tag.okp{color:#15803d;background:#dcfce7}
 .ped .pedt td:first-child{min-width:230px}
@@ -793,7 +806,7 @@ html:root[data-mode=light] .lbox{border:1px solid var(--ln)}
 <input type="file" id="pimpFile" accept=".xlsx,.xls,.csv,.txt" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="simpFile" accept=".xlsx,.xls,.csv,.txt" class="sr" tabindex="-1" aria-hidden="true">
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=1798022281"></script>
+<script src="config.js?v=1798047914"></script>
 <script>
 {
 /* ================= helpers ================= */
@@ -956,7 +969,7 @@ function agg(a,b,m,o){
     (faturamento, pedidos, unidades) and are kept apart: semF is their revenue, fatC the revenue that has a cost.
     ADS: per-sale ADS follows its sale; ADS entered for one SKU counts if that product has a cost; ADS entered for the whole
     account counts in proportion to the channel's revenue with cost. adsAll is everything spent. */
- const T={fat:0,fatC:0,semF:0,tar:0,fre:0,edr:0,edn:0,imp:0,cus:0,emb:0,con:0,ped:0,uni:0,can:0,canV:0,dev:0,devV:0,ads:0,adsAll:0,adsS:0,adsR:0,adsRV:0,sem:0,xb:{}};
+ const T={fat:0,fatC:0,semF:0,tar:0,fre:0,edr:0,edn:0,imp:0,cus:0,emb:0,con:0,ped:0,uni:0,can:0,canV:0,dev:0,devV:0,ads:0,adsAll:0,adsS:0,adsR:0,adsRV:0,sem:0,xb:{},xa:{}};
  const day=new Map(),prod=new Map(),mk=new Map(),ord=new Set(),semK=new Set();
  const gp=k=>{let o=prod.get(k);if(!o){o={k,n:'',sku:'',uni:0,fat:0,fatC:0,con:0,ads:0,cus:0,nc:false};prod.set(k,o)}return o};
  const gm=k=>{let o=mk.get(k);if(!o){o={m:k,fat:0,fatC:0,con:0,ads:0,adsAll:0,ped:0,uni:0};mk.set(k,o)}return o};
@@ -969,7 +982,7 @@ function agg(a,b,m,o){
   if(c.st==='dev'){T.dev++;T.devV+=c.valor}
   const k=keyOf(s),po=gp(k),mo=gm(s.m),dd=gd(s.d);if(!po.n)po.n=s.n||'';if(!po.sku)po.sku=s.sku||'';if(!po.v)po.v=s.v||'';
   T.fat+=c.bruto;
-  if(c.ads){T.adsAll+=c.ads;T.adsS+=c.ads;mo.adsAll+=c.ads}
+  if(c.ads){T.adsAll+=c.ads;T.adsS+=c.ads;mo.adsAll+=c.ads;if(c.xb)for(const x in c.xb)T.xa[x]=(T.xa[x]||0)+c.xb[x]}
   if(c.sem){po.nc=true;if(c.st==='ok')T.semF+=c.bruto}
   else{
    T.fatC+=c.bruto;T.tar+=c.tar;T.fre+=c.fre;T.edr+=c.edr;if(c.st==='ok')T.edn+=edShare(s);T.imp+=c.imp;T.cus+=c.cus;T.emb+=c.emb;T.con+=c.con;
@@ -2361,20 +2374,24 @@ VIEWS.anuncios=()=>{
   ${tile('ACOS',pct(T.acos),was(T.acos,P.acos,pct,{good:'down',pp:1}),T.adsR?'sobre '+brl(T.adsR)+' vendidos por anúncio':'informe a receita dos anúncios')}
   ${tile('Margem pós ADS',lv(T,brl(T.luc)),T.noC?'':was(T.luc,P.luc,brl),T.noC?'sem vendas com custo':pct(T.mar)+' · antes dos ADS '+brl(T.con))}
  </section>
- ${T.adsS?`<p class="adsx">O gasto inclui <b>${brl(T.adsS)}</b> de ADS cobrado por venda${xfNote('ads',T).replace(' (inclui ',' (')}, que o painel calcula sozinho a partir das <a href="#ajustes">Configurações</a>. Os lançamentos abaixo são o restante, ${brl(T.adsAll-T.adsS)}.</p>`:''}
+ ${T.adsS?`<p class="adsx">O gasto soma o que você lançou (${brl(T.adsAll-T.adsS)}) e <b>${brl(T.adsS)}</b> de ADS por venda${xfNote('ads',T).replace(' (inclui ',' (')}, que o painel calcula sozinho. Os dois aparecem na lista abaixo: lá você muda a porcentagem ou desliga o cálculo automático.</p>`:''}
  ${T.ads<T.adsAll-0.005?`<p class="adsx">Entra no lucro <b>${brl(T.ads)}</b> dos ${brl(T.adsAll)} gastos: o ADS por venda das vendas sem custo fica de fora, o ADS lançado para um produto sem custo também, e o lançado para a conta toda entra na proporção do faturamento com custo de cada canal.</p>`:''}
  <section class="pn"><div class="ph"><h2>Por marketplace</h2></div>
   <div class="scroll"><table class="stack"><thead><tr>${sth('mk-a',[['m','Canal',1]])}${sth('mk-a',[['ads','Gasto em ADS']])}${sth('mk-a',[['fat','Faturamento']],'num')}${sth('mk-a',[['tacos','TACOS']],'num')}${sth('mk-a',[['roas','ROAS']],'num')}${sth('mk-a',[['con','Margem (R$)']],'num')}${sth('mk-a',[['luc','Margem pós ADS (R$)']],'num')}${sth('mk-a',[['lucp','Margem pós ADS (%)']],'num')}</tr></thead><tbody>
   ${sortBy('mk-a',mk,{m:x=>MK[x.m].n,ads:x=>x.adsAll,fat:x=>x.fat,tacos:x=>x.fat?x.adsAll/x.fat:null,roas:x=>x.adsAll?x.fat/x.adsAll:null,con:x=>x.fatC?x.con:null,luc:x=>x.fatC?x.con-x.ads:null,lucp:x=>x.fatC?(x.con-x.ads)/x.fatC:null}).map(x=>{const nc=x.fat>0&&!x.fatC;return `<tr><td>${mchip(x.m)}</td><td>${cellbar(x.adsAll,mx,brl(x.adsAll),MK[x.m].c)}${x.ads<x.adsAll-0.005?`<span class="psku">${brl(x.ads)} no lucro</span>`:''}</td><td class="num">${brl(x.fat)}</td><td class="num">${x.fat?pct(x.adsAll/x.fat):'—'}</td><td class="num">${x.adsAll?(x.fat/x.adsAll).toLocaleString('pt-BR',{maximumFractionDigits:1})+'×':'—'}</td><td class="num ${sgn(x.con)}">${nc?'—':brl(x.con)}</td><td class="num ${sgn(x.con-x.ads)}"><b>${nc?'—':brl(x.con-x.ads)}</b></td><td class="num">${x.fatC?mpct((x.con-x.ads)/x.fatC):'—'}</td></tr>`}).join('')}
   </tbody></table></div></section>
- <section class="pn" style="padding:6px 8px"><div class="scroll"><table id="tAds" class="stack"><thead><tr>${sth('ads',[['d','Data ou período',1]])}${sth('ads',[['m','Canal',1]])}${sth('ads',[['sku','Produto',1]])}${sth('ads',[['v','Gasto em ADS']],'num')}${sth('ads',[['r','Receita dos anúncios']],'num')}${sth('ads',[['acos','ACOS']],'num')}${sth('ads',[['obs','Observação',1]])}</tr></thead><tbody>
- ${list.length?pgSlice('ads',sortBy('ads',list,{d:x=>x.d,m:x=>MK[x.m].n,sku:x=>x.sku?pname(String(x.sku).toLowerCase(),null):'',v:x=>x.v,r:x=>x.r,acos:x=>x.r?x.v/x.r:null,obs:x=>x.obs||''})).map(x=>`<tr class="click" data-act="edit-ad" data-id="${esc(x.id)}" tabindex="0"><td>${adDate(x)}${adEnd(x)!==x.d?`<span class="psku">${int(diffD(x.d,adEnd(x))+1)} dias · ${brl(x.v/(diffD(x.d,adEnd(x))+1))} por dia</span>`:''}</td><td>${mchip(x.m)}</td><td class="w2">${x.sku?esc(pname(String(x.sku).toLowerCase(),null)):'<span class="mut">Conta toda</span>'}</td><td class="num">${brl(x.v)}</td><td class="num">${x.r!=null?brl(x.r):'—'}</td><td class="num">${x.r?pct(x.v/x.r):'—'}</td><td class="w3">${esc(x.obs||'')}</td></tr>`).join(''):`<tr><td colspan="7" class="mut" style="padding:28px 10px">Nenhum gasto com anúncios lançado neste período.</td></tr>`}
+ <section class="pn" style="padding:6px 8px"><div class="scroll"><table id="tAds" class="stack"><thead><tr>${sth('ads',[['d','Data ou período',1]])}${sth('ads',[['m','Canal',1]])}${sth('ads',[['sku','Produto',1]])}${sth('ads',[['v','Gasto em ADS']],'num')}${sth('ads',[['r','Receita']],'num')}${sth('ads',[['acos','ACOS']],'num')}${sth('ads',[['obs','Observação',1]])}<th class="ed2"><span class="sr">Ações</span></th></tr></thead><tbody>
+ ${autoAdsRows(A,T,a,b)}
+ ${list.length?pgSlice('ads',sortBy('ads',list,{d:x=>x.d,m:x=>MK[x.m].n,sku:x=>x.sku?pname(String(x.sku).toLowerCase(),null):'',v:x=>x.v,r:x=>x.r,acos:x=>x.r?x.v/x.r:null,obs:x=>x.obs||''})).map(x=>`<tr class="click" data-act="edit-ad" data-id="${esc(x.id)}" tabindex="0"><td>${adDate(x)}${adEnd(x)!==x.d?`<span class="psku">${int(diffD(x.d,adEnd(x))+1)} dias · ${brl(x.v/(diffD(x.d,adEnd(x))+1))} por dia</span>`:''}</td><td>${mchip(x.m)}</td><td class="w2">${x.sku?esc(pname(String(x.sku).toLowerCase(),null)):'<span class="mut">Conta toda</span>'}</td><td class="num">${brl(x.v)}</td><td class="num">${x.r!=null?brl(x.r):'—'}</td><td class="num">${x.r?pct(x.v/x.r):'—'}</td><td class="w3">${esc(x.obs||'')}</td><td class="ed2">${ST.ro?'':`<span class="act" style="flex-wrap:nowrap"><button type="button" class="btn sm ghost ico" data-act="edit-ad" data-id="${esc(x.id)}" aria-label="Editar este lançamento" title="Editar">${ICO_EDIT}</button><button type="button" class="btn sm ghost ico dang" data-act="del-ad" data-id="${esc(x.id)}" aria-label="Excluir este lançamento" title="Excluir">${ICO_DEL}</button></span>`}</td></tr>`).join(''):`<tr><td colspan="8" class="mut" style="padding:28px 10px">Nenhum gasto com anúncios lançado neste período.</td></tr>`}
  </tbody></table></div></section>
  ${pager('ads',list.length)}`;
 };
 
+/* the ADS the panel works out by itself from Configurações (a % of each sale), shown as lines of the list */
+function autoAdsRows(A,T,a,b){const c=ds().cfg;return c.xf.filter(f=>f.cat==='ads'&&(T.xa[f.id]||0)>0.005).map(f=>{const r=atD(f.v,f.h,b),rate=f.t==='pct'?dec1(r)+'% de cada venda':brl(r)+(f.t==='un'?' por unidade':' por pedido');
+ return `<tr class="autoad"><td>${a===b?fds(a):fds(a)+' a '+fds(b)}<span class="psku">período escolhido</span></td><td>${f.m==='all'?'<span class="mut">Todos</span>':mchip(f.m)}</td><td class="w2"><b>${esc(f.n)}</b><span class="psku">Calculado sozinho pelas Configurações: ${rate}</span></td><td class="num">${brl(T.xa[f.id])}</td><td class="num">—</td><td class="num">—</td><td class="w3"></td><td class="ed2">${ST.ro?'':`<button type="button" class="btn sm" data-act="h-edit" data-hk="xf:${esc(f.id)}">Mudar ou desligar</button>`}</td></tr>`}).join('')}
 /* ----- resultado (DRE) ----- */
-const xfNote=(cat,T)=>{const n=ds().cfg.xf.filter(f=>f.cat===cat&&(T.xb[f.id]||0)>0.005).map(f=>f.n);return n.length?` (inclui ${n.join(', ')})`:''};
+const xfNote=(cat,T)=>{const X=cat==='ads'?T.xa||{}:T.xb;const n=ds().cfg.xf.filter(f=>f.cat===cat&&(X[f.id]||0)>0.005).map(f=>f.n);return n.length?` (inclui ${n.join(', ')})`:''};
 VIEWS.resultado=()=>{
  if(liveLoading())return loadingView();
  const [a,b]=range(),A=agg(a,b,UI.m),T=A.T,D=UI.m==='all'&&!UI.lj?despIn(a,b):{tot:0,items:[]};
@@ -2623,6 +2640,7 @@ VIEWS.importar=()=>`<div class="vh"><div><h1>Importar vendas</h1><p class="sub">
    <h3>Planilha própria</h3><p>Monte as vendas no Excel com estas colunas e importe como .csv. A coluna canal aceita shopee, tiktok ou ml.</p><pre id="tpl">${esc(TPL)}</pre><button class="btn sm" data-act="copy-tpl">Copiar modelo</button></aside>
  </div>`;
 
+const ICO_DEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 const ICO_EDIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 /* ----- configurações ----- */
 /* every dated setting, addressed as h:imposto, fh:<canal>, xf:<id>, pc:<sku>, pe:<sku> */
@@ -2872,15 +2890,31 @@ const FORMS={
    ${fld('a_r','Receita dos anúncios (R$)',`<input id="a_r" inputmode="decimal" value="${fmtIn(v.r)}" placeholder="Opcional">`,'','<small>Vendas atribuídas aos anúncios, se a plataforma mostrar. Serve para o ACOS.</small>')}
    ${fld('a_sku','Produto (SKU)',`<input id="a_sku" list="skuList" value="${esc(v.sku||'')}" placeholder="Opcional: deixe vazio para a conta toda">`,'wide')}
    ${fld('a_o','Observação',`<input id="a_o" value="${esc(v.obs||'')}" placeholder="Ex.: campanha de Natal">`,'wide')}
-   </div><datalist id="skuList">${Object.values(ds().products).filter(p=>p.sku).map(p=>`<option value="${esc(p.sku)}">${esc(p.n)}</option>`).join('')}</datalist><p class="err" id="s_err"></p>
+   </div><div id="a_dup" class="adup" hidden></div><datalist id="skuList">${Object.values(ds().products).filter(p=>p.sku).map(p=>`<option value="${esc(p.sku)}">${esc(p.n)}</option>`).join('')}</datalist><p class="err" id="s_err"></p>
    <footer class="df">${x?'<button type="button" class="btn ghost dang" data-act="dlg-del">Excluir</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-act="dlg-close">Cancelar</button><button class="btn pri" type="submit">Salvar</button></footer>`},
-  init(){$('#dlgForm').oninput=saveDraft},
+  init(id){const up=()=>adDupShow(id);$('#dlgForm').oninput=()=>{up();saveDraft()};$('#dlgForm').onchange=up;up()},
   save(id){const d=$('#a_d').value,d2=$('#a_d2').value,v=pnum($('#a_v').value),r=$('#a_r').value.trim()===''?null:pnum($('#a_r').value);if(!isYmd(d))return err('Informe a data.');if(d2&&isYmd(d2)&&d2<d)return err('O fim do período é antes do início.');if(d2&&isYmd(d2)&&diffD(d,d2)>366)return err('Use períodos de até um ano.');if(!(v>=0))return err('Informe o valor investido.');if(r!==null&&!(r>=0))return err('Receita inválida.');
-   const o=cleanAd({id:id||rid('a'),d,d2,m:$('#a_m').value,v,r,sku:$('#a_sku').value.trim(),obs:$('#a_o').value.trim(),lj:$('#a_lj')?$('#a_lj').value:''});upsert('ads',[o]);toast(o.d2?`Gasto em ADS salvo: ${brl(o.v)} de ${adDate(o)}.`:'Gasto em ADS salvo.');return true},
+   const o=cleanAd({id:id||rid('a'),d,d2,m:$('#a_m').value,v,r,sku:$('#a_sku').value.trim(),obs:$('#a_o').value.trim(),lj:$('#a_lj')?$('#a_lj').value:''});
+   const dup=adSame(o,id),how=($('#dlgForm input[name=a_how]:checked')||{}).value||'rep';
+   if(dup.length&&how==='add'){const ov=dup.reduce((t,x)=>t+x.v,0),orr=dup.reduce((t,x)=>t+(x.r||0),0);o.v=Math.round((ov+o.v)*100)/100;if(orr||o.r!=null)o.r=Math.round((orr+(o.r||0))*100)/100;if(!o.obs)o.obs=(dup.find(x=>x.obs)||{}).obs||''}
+   if(dup.length)removeRows('ads',dup.map(x=>x.id));upsert('ads',[o]);
+   toast(dup.length?(how==='add'?`Somado: agora são ${brl(o.v)} de ADS em ${adDate(o)}.`:`Trocado: agora são ${brl(o.v)} de ADS em ${adDate(o)}.`):o.d2?`Gasto em ADS salvo: ${brl(o.v)} de ${adDate(o)}.`:'Gasto em ADS salvo.');return true},
   del(id){removeRows('ads',[id]);toast('Lançamento excluído.')}
  }
 };
 const trRows=rows=>rows.map((t,i)=>`<div class="tier"><label>Preço até (R$)<input data-tj="a" data-i="${i}" inputmode="decimal" value="${fmtIn(t.a)}" placeholder="acima"></label><label>Comissão (%)<input data-tj="p" data-i="${i}" inputmode="decimal" value="${fmtIn(t.p)}"></label><label>Fixo por unidade (R$)<input data-tj="x" data-i="${i}" inputmode="decimal" value="${fmtIn(t.x)}"></label><button type="button" class="btn sm ghost" data-act="tr-del" data-i="${i}" ${rows.length<2?'disabled':''}>Remover</button></div>`).join('');
+/* ADS entries for the same day or period, channel, store and product as o (other than the one being edited) */
+function adSame(o,id){if(!o)return[];const sk=String(o.sku||'').toLowerCase(),e=adEnd(o);return rows('ads').filter(x=>x.id!==id&&x.m===o.m&&(x.lj||'')===(o.lj||'')&&String(x.sku||'').toLowerCase()===sk&&x.d===o.d&&adEnd(x)===e)}
+/* entries that only overlap some of the days: they stay and still count */
+function adOverlap(o,id,same){if(!o)return[];const ids=new Set(same.map(x=>x.id)),e=adEnd(o);return rows('ads').filter(x=>x.id!==id&&!ids.has(x.id)&&x.m===o.m&&(!x.lj||!o.lj||x.lj===o.lj)&&x.d<=e&&adEnd(x)>=o.d)}
+function adDupShow(id){const box=$('#a_dup');if(!box)return;const d=$('#a_d').value,d2=$('#a_d2').value;
+ const o=isYmd(d)?cleanAd({id:'x',d,d2,m:$('#a_m').value,v:0,sku:$('#a_sku').value.trim(),lj:$('#a_lj')?$('#a_lj').value:''}):null;
+ const same=adSame(o,id),ov=adOverlap(o,id,same),was=($('#dlgForm input[name=a_how]:checked')||{}).value||'rep',sv=same.reduce((t,x)=>t+x.v,0);
+ if(!same.length&&!ov.length){box.hidden=true;box.innerHTML='';return}
+ const what=`${MK[o.m].n}${o.lj?' · '+esc(o.lj):''}${o.sku?' · '+esc(o.sku):''}`;
+ box.innerHTML=(same.length?`<p><b>Já tem ${brl(sv)} de ADS lançado</b> para ${what} em ${adDate(o)}.</p><div class="ahow"><label><input type="radio" name="a_how" value="rep" ${was!=='add'?'checked':''}> <span><b>Trocar pelo valor novo</b><small>Fica só o valor que você digitou acima.</small></span></label><label><input type="radio" name="a_how" value="add" ${was==='add'?'checked':''}> <span><b>Somar</b><small>Fica ${brl(sv)} + o valor novo.</small></span></label></div>`:'')
+  +(ov.length?`<p class="mut">${same.length?'Também há':'Já há'} ${ov.length===1?'um lançamento':ov.length+' lançamentos'} de ${MK[o.m].n} que pega${ov.length===1?'':'m'} parte desses dias (${ov.slice(0,3).map(x=>`${adDate(x)}: ${brl(x.v)}`).join('; ')}${ov.length>3?'…':''}). ${ov.length===1?'Ele continua':'Eles continuam'} valendo e ${ov.length===1?'soma':'somam'} com este. Para mudar, abra ${ov.length===1?'ele':'cada um'} na lista de lançamentos.</p>`:'');
+ box.hidden=false}
 function err(m){const e=$('#s_err');if(e)e.textContent=m;return false}
 function saveDraft(){if(!DLG)return;const vals={};$$('#dlgForm input,#dlgForm select').forEach(el=>{if(el.id&&el.type!=='file')vals[el.id]=el.type==='checkbox'?el.checked:el.value});UI.draft={kind:DLG.kind,id:DLG.id,ex:DLG.ex,vals}}
 Object.assign(FORMS,{an:{wide:true,nofocus:true,html:(k,ex)=>anHtml(k,ex),save:()=>true,init(){const f=$('#dlgForm');f.onchange=e=>{const t=e.target;if(t.id==='an_de'||t.id==='an_ate'){const a=$('#an_de').value,b=$('#an_ate').value;if(isYmd(a)&&isYmd(b)&&a<=b&&b<=today())dlgRe({a,b,pk:'c'});else toast('Escolha um período válido, até hoje.')}};const dd=$('#dlgForm details.andd');if(dd)dd.ontoggle=()=>{if(DLG)DLG.ex.dd=dd.open}}},skuan:{wide:true,html:(k,ex)=>skuanHtml(k,ex),save:()=>true},kpi:{wide:true,html:(k,ex)=>kpiHtml(k,ex),save:()=>true},ped:{wide:true,xw:true,nofocus:true,html:(k,ex)=>pedHtml(k,ex),save:()=>true},att:{wide:true,html:(k,ex)=>attHtml(k,ex),save:()=>true}});
@@ -2917,6 +2951,7 @@ const ACT={
  'edit-sale':b=>{if(!guard('sales','products'))return;const op=!!(DLG&&$('#dlg').open&&['an','kpi','att','skuan','ped'].includes(DLG.kind));openDlg('sale',b.dataset.id,op?{back:{kind:DLG.kind,id:DLG.id,ex:DLG.ex}}:{});if(op)dlgTop()},
  'new-ad':()=>{if(guard('ads'))openDlg('ad')},
  'edit-ad':b=>{if(guard('ads'))openDlg('ad',b.dataset.id)},
+'del-ad':b=>{if(!guard('ads'))return;const x=rows('ads').find(a=>a.id===b.dataset.id);if(!x)return;if(!confirm(`Excluir o gasto de ${brl(x.v)} em ADS de ${MK[x.m].n} (${adDate(x)})?`))return;removeRows('ads',[x.id]);toast('Lançamento excluído.');render()},
  'new-prod':()=>{if(guard('products'))openDlg('prod')},
  'new-kit':()=>{if(guard('products'))openDlg('kit')},
  'reg-prod':b=>{if(guard('products'))openDlg('prod',null,{sku:b.dataset.sku,n:b.dataset.n})},
