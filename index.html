@@ -793,7 +793,7 @@ html:root[data-mode=light] .lbox{border:1px solid var(--ln)}
 <input type="file" id="pimpFile" accept=".xlsx,.xls,.csv,.txt" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="simpFile" accept=".xlsx,.xls,.csv,.txt" class="sr" tabindex="-1" aria-hidden="true">
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=1797967421"></script>
+<script src="config.js?v=1798022281"></script>
 <script>
 {
 /* ================= helpers ================= */
@@ -1178,7 +1178,7 @@ function siteNoCfg(){document.title='Painel de Lucro: falta configurar';document
 function goLocal(){ST.mode='local';try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o)loadInto(LIVE,o)}catch(e){lsFail=true}for(const k in READY)READY[k]=true;LIVE.ver++;showSync();render()}
 /* ================= the site outside Claude: Firebase login and database ================= */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'Esse e-mail não parece certo.','auth/missing-password':'Digite a senha.','auth/too-many-requests':'Muitas tentativas seguidas. Espere alguns minutos ou redefina a senha.','auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Este acesso foi desativado.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem login.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de trocar a senha.','invalid_argument':'Sem permissão para isso.'};
+const AUTHMSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'Esse e-mail não parece certo.','auth/missing-password':'Digite a senha.','auth/too-many-requests':'Muitas tentativas seguidas. Espere alguns minutos ou redefina a senha.','auth/network-request-failed':'Sem conexão com a internet.','auth/user-disabled':'Este acesso foi desativado.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem login.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de trocar a senha.','invalid_argument':'Sem permissão para isso.','auth/configuration-not-found':'O login ainda não foi ligado no Firebase. No console do Firebase, abra Authentication → Vamos começar → E-mail/senha e ligue.','auth/operation-not-allowed':'O login por e-mail e senha está desligado no Firebase. Ligue em Authentication → Método de login → E-mail/senha.'};
 const authMsg=e=>AUTHMSG[e&&(e.code||e.fbCode)]||'Não deu certo'+(e&&e.code?` (${e.code})`:'')+'. Tente de novo.';
 function loginEl(){let el=document.getElementById('login');if(!el){el=document.createElement('div');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','lgT');document.body.appendChild(el);
  el.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.lmsg'),b=f.querySelector('button[type=submit]');const em=f.querySelector('#lg_e').value,pw=f.querySelector('#lg_p').value;
@@ -1198,7 +1198,8 @@ function loginShow(state,email){const el=loginEl();document.body.classList.add('
  if(state==='wait'){el.innerHTML=`<div class="lbox">${head}<p class="lsub">Abrindo o painel…</p></div>`;return}
  if(state==='net'){el.innerHTML=`<div class="lbox">${head}<p class="lsub">Não foi possível carregar o painel. Verifique a internet e tente de novo.</p><button class="btn pri" data-lg="reload">Tentar de novo</button></div>`;return}
  if(state==='verify'){el.innerHTML=`<div class="lbox">${head}<p class="lsub">Falta só confirmar o seu e-mail. Mandamos um link para <b>${esc(email||'')}</b>: abra esse e-mail (veja também o spam) e clique no link.</p><p class="lsub">Depois volte aqui e toque em “Já confirmei”.</p><p class="lmsg" role="status" aria-live="polite"></p><button class="btn pri" data-lg="check">Já confirmei</button><button class="btn" data-lg="resend">Mandar o e-mail de novo</button><button type="button" class="lglnk" data-lg="out">Sair</button></div>`;return}
- if(state==='none'){el.innerHTML=`<div class="lbox">${head}<p class="lsub">Você entrou como <b>${esc(email||'')}</b>, mas esse e-mail ainda não tem acesso a este painel.</p><p class="lsub">Peça ao dono do painel para liberar o seu e-mail em Configurações, em “Pessoas com acesso”.</p><button class="btn" data-lg="out">Sair e entrar com outro e-mail</button></div>`;return}
+ if(state==='setup'){el.innerHTML=`<div class="lbox">${head}<p class="lsub">Você entrou como <b>${esc(email||'')}</b>, mas o banco de dados do Firebase ainda não foi criado.</p><p class="lsub">No console do Firebase, abra Firestore Database → Criar banco de dados (São Paulo, modo de produção). Depois, na aba Regras, cole as regras do painel e clique em Publicar.</p><button class="btn pri" data-lg="reload">Tentar de novo</button><button type="button" class="lglnk" data-lg="out">Sair</button></div>`;return}
+ if(state==='none'){el.innerHTML=`<div class="lbox">${head}<p class="lsub">Você entrou como <b>${esc(email||'')}</b>, mas esse e-mail ainda não tem acesso a este painel.</p><p class="lsub">Peça ao dono do painel para liberar o seu e-mail em Configurações, em “Pessoas com acesso”.</p><p class="lsub" style="font-size:13px">Se você é o dono: confira se as regras do painel estão coladas no Firestore (aba Regras) e se você entrou com o mesmo e-mail que está nelas.</p><button class="btn" data-lg="out">Sair e entrar com outro e-mail</button></div>`;return}
  el.innerHTML=`<form class="lbox" novalidate>${head}<p class="lsub">Entre com o e-mail e a senha que o dono do painel cadastrou para você.</p>
   <label class="f" for="lg_e">E-mail<input id="lg_e" type="email" autocomplete="username" inputmode="email" required></label>
   <label class="f" for="lg_p">Senha<input id="lg_p" type="password" autocomplete="current-password" required></label>
@@ -1209,7 +1210,7 @@ function loginShow(state,email){const el=loginEl();document.body.classList.add('
 function loginHide(){const el=document.getElementById('login');if(el){el.hidden=true;el.innerHTML=''}document.body.classList.remove('locked')}
 async function hostedStart(){
  ST.hosted=true;showSync();loginShow('wait');
- try{await loadScript('fb.js?v=1');FB.init(FBCFG)}catch(e){loginShow('net');return}
+ try{await loadScript('fb.js?v=31d5d60819');FB.init(FBCFG)}catch(e){loginShow('net');return}
  let started=false;
  FB.onAuth(async u=>{
   if(!u){if(started){location.reload();return}loginShow();return}
@@ -1218,6 +1219,7 @@ async function hostedStart(){
   if(!r){loginShow('net');return}
   if(r.none){loginShow('none',u.email);return}
   if(r.verify){loginShow('verify',u.email);return}
+  if(r.setup){loginShow('setup',u.email);return}
   started=true;loginHide();
   ST.mode='db';ST.db=FB.db();ST.base=SHARED;ST.uid=u.uid;ST.own=false;ST.adm=!!r.owner;ST.ro=!r.edit;
   document.body.classList.add('hosted');subscribe();showSync();render()})}
